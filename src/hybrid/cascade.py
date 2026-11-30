@@ -9,7 +9,7 @@ import shutil
 import joblib
 import numpy as np
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score, roc_curve
+from sklearn.metrics import roc_curve
 
 from src.baselines.train import _score
 from src.common import ROOT, config, sha256, write_json
@@ -26,8 +26,18 @@ def thresholds(y, score, amount):
     cfg = config()
     fee = cfg["cost"]["review_fee"]
     candidates = np.unique(np.r_[0, score, 1, np.nextafter(1.0, 2.0)])
-    f1_values = np.array([f1_score(y, score >= t, zero_division=0) for t in candidates])
-    costs = np.array([expected_cost(y, score >= t, amount, fee) for t in candidates])
+    order = np.argsort(score)
+    sorted_score, sorted_y, sorted_amount = np.asarray(score)[order], np.asarray(y)[order], np.asarray(amount)[order]
+    cutoff = np.searchsorted(sorted_score, candidates, side="left")
+    cumulative_pos = np.r_[0, np.cumsum(sorted_y == 1)]
+    cumulative_neg = np.r_[0, np.cumsum(sorted_y == 0)]
+    cumulative_missed_amount = np.r_[0, np.cumsum(sorted_amount * (sorted_y == 1))]
+    tp = cumulative_pos[-1] - cumulative_pos[cutoff]
+    fp = cumulative_neg[-1] - cumulative_neg[cutoff]
+    fn = cumulative_pos[cutoff]
+    denominator = 2 * tp + fp + fn
+    f1_values = np.divide(2 * tp, denominator, out=np.zeros_like(denominator, dtype=float), where=denominator > 0)
+    costs = cumulative_missed_amount[cutoff] + fee * fp
     fpr, tpr, roc_thresholds = roc_curve(y, score)
     eligible = np.flatnonzero(fpr <= cfg["baselines"]["threshold_fpr"])
     at_fpr = int(eligible[np.argmax(tpr[eligible])])
