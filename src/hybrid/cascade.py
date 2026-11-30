@@ -1,0 +1,162 @@
+"""Validation-fitted cascade, RBF control, fallback, and pre-test freeze."""
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+
+import joblib
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score, roc_curve
+
+from src.baselines.train import _score
+from src.common import ROOT, config, sha256, write_json
+from src.data.prepare import development_data
+from src.hybrid.qsvm import raw_scores
+
+
+def expected_cost(y, prediction, amount, review_fee):
+    y, prediction, amount = np.asarray(y), np.asarray(prediction), np.asarray(amount)
+    return float(amount[(y == 1) & (prediction == 0)].sum() + review_fee * ((y == 0) & (prediction == 1)).sum())
+
+
+def thresholds(y, score, amount):
+    cfg = config()
+    fee = cfg["cost"]["review_fee"]
+    candidates = np.unique(np.r_[0, score, 1])
+    f1_values = np.array([f1_score(y, score >= t, zero_division=0) for t in candidates])
+    costs = np.array([expected_cost(y, score >= t, amount, fee) for t in candidates])
+    fpr, tpr, roc_thresholds = roc_curve(y, score)
+    eligible = np.flatnonzero(fpr <= cfg["baselines"]["threshold_fpr"])
+    at_fpr = int(eligible[np.argmax(tpr[eligible])])
+    return {"max_f1": float(candidates[np.argmax(f1_values)]),
+            "min_expected_cost": float(candidates[np.argmin(costs)]),
+            "max_recall_at_fpr_limit": float(roc_thresholds[at_fpr]),
+            "validation_min_cost": float(np.min(costs))}
+
+
+def fit_calibrator(raw, y, seed):
+    return LogisticRegression(random_state=seed).fit(np.asarray(raw).reshape(-1, 1), y)
+
+
+def probability(calibrator, raw):
+    return calibrator.predict_proba(np.asarray(raw).reshape(-1, 1))[:, 1]
+
+
+def cascade_scores(stage1, second, combiner, low, high):
+    result = np.asarray(stage1).copy()
+    band = (stage1 >= low) & (stage1 <= high)
+    if np.any(band):
+        result[band] = combiner.predict_proba(np.column_stack([stage1[band], second[band]]))[:, 1]
+    return result, band
+
+
+def safe_cascade_score(stage1, quantum_fn, combiner, low, high, *, timeout, drift_ok=True, logger=None):
+    band = (stage1 >= low) & (stage1 <= high)
+    if not np.any(band):
+        return np.asarray(stage1).copy(), "no_band"
+    if not drift_ok:
+        if logger: logger("drift_fallback")
+        return np.asarray(stage1).copy(), "drift_fallback"
+    try:
+        pool = ThreadPoolExecutor(max_workers=1)
+        future = pool.submit(quantum_fn, band)
+        try:
+            second = future.result(timeout=timeout)
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+        result = np.asarray(stage1).copy()
+        result[band] = combiner.predict_proba(np.column_stack([stage1[band], second]))[:, 1]
+        return result, "quantum"
+    except Exception as exc:
+        if logger: logger(f"quantum_fallback:{type(exc).__name__}")
+        return np.asarray(stage1).copy(), "quantum_fallback"
+
+
+def _band_search(stage, second, y, amount, seed):
+    cfg = config()
+    combiner = LogisticRegression(random_state=seed).fit(np.column_stack([stage, second]), y)
+    quantiles = cfg["hybrid"]["cascade_band_quantiles"]
+    best = None
+    for left in quantiles:
+        for right in quantiles:
+            if left + right >= 1:
+                continue
+            low, high = float(np.quantile(stage, left)), float(np.quantile(stage, 1 - right))
+            score, band = cascade_scores(stage, second, combiner, low, high)
+            selection = thresholds(y, score, amount)
+            if best is None or selection["validation_min_cost"] < best["thresholds"]["validation_min_cost"]:
+                best = {"low": low, "high": high, "thresholds": selection, "band_count": int(band.sum()),
+                        "band_frauds": int(y[band].sum()), "score": score}
+    return combiner, best
+
+
+def run():
+    cfg = config()
+    out = ROOT / cfg["paths"]["reports"]
+    models_dir = ROOT / cfg["paths"]["models"]
+    if (out / "freeze_marker.json").exists():
+        raise RuntimeError("Existing freeze; rerun requires a documented new freeze, not mutation")
+    data = development_data()
+    y = data["y_validation"]
+    splits = np.load(ROOT / cfg["paths"]["processed"] / "split_indices.npz")
+    amounts = np.load(ROOT / cfg["paths"]["processed"] / "features.npz")["amount"][splits["validation"]]
+    baseline = json.loads((out / "baseline_trials.json").read_text())
+    stage_path = ROOT / baseline["stage1"]["model"]
+    stage_model = joblib.load(stage_path)
+    stage_raw = _score(stage_model, data["X_validation"])
+    stage_cal = fit_calibrator(stage_raw, y, cfg["project"]["seed"])
+    stage = probability(stage_cal, stage_raw)
+    stage_thresholds = thresholds(y, stage, amounts)
+    q_path = models_dir / f"qsvm_seed_{cfg['project']['seed']}.joblib"
+    q_model = joblib.load(q_path)
+    q_raw = raw_scores(q_model, data["X_validation"])
+    quantum = probability(q_model["calibrator"], q_raw)
+    q_thresholds = thresholds(y, quantum, amounts)
+    rbf_path = models_dir / "like_for_like_rbf_svm.joblib"
+    rbf_model = joblib.load(rbf_path)
+    rbf_raw = _score(rbf_model, data["X_validation"])
+    rbf_cal = fit_calibrator(rbf_raw, y, cfg["project"]["seed"])
+    rbf = probability(rbf_cal, rbf_raw)
+    q_combiner, q_band = _band_search(stage, quantum, y, amounts, cfg["project"]["seed"])
+    r_combiner, r_band = _band_search(stage, rbf, y, amounts, cfg["project"]["seed"])
+    calibrators = {"stage": stage_cal, "rbf": rbf_cal, "quantum_combiner": q_combiner, "rbf_combiner": r_combiner}
+    baseline_thresholds = {}
+    baseline_paths = []
+    for track in ("full_strength", "like_for_like"):
+        for name in ("logistic", "random_forest", "xgboost", "isolation_forest", "autoencoder", "rbf_svm"):
+            key = f"{track}/{name}"
+            path = ROOT / baseline["results"][key]["model"]
+            baseline_paths.append(path)
+            raw = np.load(out / f"validation_{track}_{name}.npy")
+            cal = fit_calibrator(raw, y, cfg["project"]["seed"])
+            calibrators[key] = cal
+            baseline_thresholds[key] = thresholds(y, probability(cal, raw), amounts)
+    cal_path = models_dir / "cascade_calibrators.joblib"
+    joblib.dump(calibrators, cal_path)
+    settings = {"backend": "ideal", "stage1": baseline["stage1"], "stage1_thresholds": stage_thresholds,
+                "quantum_thresholds": q_thresholds, "rbf_thresholds": thresholds(y, rbf, amounts),
+                "quantum_cascade": {k: v for k, v in q_band.items() if k != "score"},
+                "rbf_cascade": {k: v for k, v in r_band.items() if k != "score"},
+                "deployment_threshold_strategy": cfg["baselines"]["deployment_threshold_strategy"],
+                "review_fee": cfg["cost"]["review_fee"], "baseline_thresholds": baseline_thresholds}
+    write_json(out / "cascade_validation.json", settings)
+    np.save(out / "validation_cascade_quantum.npy", q_band["score"])
+    np.save(out / "validation_cascade_rbf.npy", r_band["score"])
+    seed_models = [models_dir / f"qsvm_seed_{seed}.joblib" for seed in cfg["project"]["seeds"]]
+    files = baseline_paths + seed_models + [stage_path, q_path, rbf_path, cal_path, ROOT / "configs" / "experiment.yaml",
+             ROOT / cfg["paths"]["processed"] / "split_indices.npz",
+             ROOT / cfg["paths"]["processed"] / "features.npz",
+             ROOT / cfg["paths"]["processed"] / "development_labels.npz", out / "cascade_validation.json"]
+    manifest = {"version": 1, "data_type": json.loads((ROOT / cfg["paths"]["processed"] / "data_metadata.json").read_text())["data_type"],
+                "backend": "ideal", "artifacts": {str(p.relative_to(ROOT)): sha256(p) for p in files},
+                "stage1": baseline["stage1"], "frozen_thresholds": settings}
+    write_json(out / "model_manifest.json", manifest)
+    write_json(out / "freeze_marker.json", {"manifest_sha256": sha256(out / "model_manifest.json"), "version": 1})
+    return settings
+
+
+if __name__ == "__main__":
+    argparse.ArgumentParser().parse_args()
+    print(run())
