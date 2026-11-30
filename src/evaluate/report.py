@@ -15,15 +15,24 @@ def run():
     cfg = config()
     out = ROOT / cfg["paths"]["reports"]
     result = json.loads((out / "results.json").read_text())
+    selection = json.loads((out / "quantum_selection.json").read_text())
+    quantum_trials = json.loads((out / "quantum_trials.json").read_text())
+    manifest = json.loads((out / "model_manifest.json").read_text())
+    attempt_path = out / "evaluation_attempt_v1.json"
     stats = json.loads((out / "circuit_stats.json").read_text()) if (out / "circuit_stats.json").exists() else None
     metrics = result["model_metrics"]
     lines = ["# Performance report", "", f"**{result['data_type']}**. Quantum backend: **{result['backend']}**.", "",
              f"Source data SHA-256: `{result['data_sha256']}`.", "",
              f"Test rows: {result['test_rows']}; frauds: {result['test_frauds']}; fraud rate: {result['test_fraud_rate']:.6f}.",
+             f"Stage 1 was selected by validation average precision: {manifest['stage1']['name']}. The QSVM selected {selection['method']}, {selection['k']} qubits, bandwidth {selection['gamma']}, and C={selection['C']} from the {quantum_trials['trial_budget']}-trial training search.",
              f"Missed fraud cost uses the transaction Amount; false alarm review fee: {result['review_fee']:.2f} per alert.", "",
              "Average precision is the primary ranking metric. Accuracy is shown beside the always-legitimate accuracy.", "",
              "| System | Backend | AP | ROC-AUC | Precision | Recall | F1 | FPR | Cost | Accuracy | Always legitimate | Score s |",
              "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    if attempt_path.exists():
+        attempt = json.loads(attempt_path.read_text())
+        anchor = lines.index("Average precision is the primary ranking metric. Accuracy is shown beside the always-legitimate accuracy.")
+        lines[anchor:anchor] = [f"Evaluation audit: freeze {attempt['freeze_version']} {attempt['status']} before scores were produced ({attempt['reason']}); the scored evaluation used freeze {manifest['version']}.", ""]
     for name, m in metrics.items():
         lines.append(f"| {name} | {m['backend']} | {m['average_precision']:.6f} | {m['roc_auc']:.6f} | {m['precision']:.6f} | {m['recall']:.6f} | {m['f1']:.6f} | {m['false_positive_rate']:.6f} | {m['expected_cost']:.2f} | {m['accuracy']:.6f} | {m['do_nothing_accuracy']:.6f} | {m['score_seconds']:.4f} |")
     lines += ["", "| System | Recall at FPR limit | Precision in top alerts | MCC | Brier | Confusion [[TN,FP],[FN,TP]] |",
@@ -43,8 +52,19 @@ def run():
     for item in result["quantum_seeds"]:
         lines.append(f"| {item['seed']} | {item['backend']} | {item['average_precision']:.6f} |")
     band = result["cascade_band"]
+    quantum_ap = metrics["cascade_quantum"]["average_precision"]
+    classical_ap = metrics["classical_only"]["average_precision"]
+    rbf_ap = metrics["cascade_rbf"]["average_precision"]
+    ap_text = (f"The quantum cascade's test AP ({quantum_ap:.6f}) was below classical only ({classical_ap:.6f}) and the RBF cascade ({rbf_ap:.6f})."
+               if quantum_ap < classical_ap and quantum_ap < rbf_ap else
+               f"The quantum cascade's test AP was {quantum_ap:.6f}; classical only was {classical_ap:.6f} and the RBF cascade was {rbf_ap:.6f}.")
+    stage_cost = metrics["classical_only"]["expected_cost"]
+    xgboost_cost = metrics["full_strength/xgboost"]["expected_cost"]
     lines += ["", "## Cascade", "",
+              ap_text,
+              f"At the frozen cost threshold, classical Stage 1 cost {stage_cost:.2f}; full-strength XGBoost cost {xgboost_cost:.2f} on this test. Stage 1 was selected for validation AP, not test cost.",
               f"Quantum band: {band['quantum_rows']} transactions, including {band['quantum_frauds']} frauds. RBF control band: {band['rbf_rows']} transactions, including {band['rbf_frauds']} frauds.",
+              f"The quantum band covered {band['quantum_rows'] / result['test_rows']:.1%} of test transactions, so it provided little routing reduction on this synthetic split.",
               "A small number of frauds in a band makes its comparison weak. The Stage-1 score is used if the quantum stage fails, times out, or triggers drift fallback.",
               "", "## Other metrics", "",
               "All thresholds and five seed results are in `results.json`.",
@@ -52,8 +72,8 @@ def run():
               f"Measured ideal training kernel and SVM fit: {result['quantum_training_kernel_seconds']:.6f} s. Measured one-transaction ideal scoring: {result['quantum_single_transaction_seconds']:.6f} s (preprocessing included).",
               "The quadratic-form shortcut applies to ideal simulation. Hardware requires overlap circuits against support vectors per transaction; these ideal runtimes must not be presented as hardware runtimes.",
               "", "## Limitations", "",
-              "An ideal shallow 8-qubit fidelity kernel is classically easy to simulate. No quantum advantage is claimed.",
-              "The test set has few frauds, so recall estimates are uncertain. The cascade band can have still fewer.",
+              f"The selected {selection['k']}-qubit ideal fidelity kernel is classically easy to simulate. No quantum advantage is claimed.",
+              f"The test set has {result['test_frauds']} frauds; one more or fewer detected fraud changes recall by {1 / result['test_frauds']:.1%}. The cascade band has still fewer.",
               "The ULB data, if provided, cover only two days and may not transfer to other fraud patterns. Synthetic results do not measure real fraud-detection accuracy.",
               "PCA on V1–V28 mostly selects high-variance directions; high variance need not be fraud-relevant.",
               "Bandwidth tuning changes kernel concentration. If pairwise values crowd together, the classifier has little discrimination (Thanasilp et al.; Shaydulin and Wild).", ""]
