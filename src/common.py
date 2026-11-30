@@ -14,7 +14,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs" / "experiment.yaml"
-PACKAGES = ("numpy", "pandas", "scikit-learn", "imbalanced-learn", "xgboost", "torch", "qiskit", "qiskit-aer", "qiskit-machine-learning", "matplotlib", "seaborn", "fastapi", "uvicorn", "pydantic", "PyYAML")
+PACKAGES = ("numpy", "pandas", "scikit-learn", "imbalanced-learn", "xgboost", "torch", "qiskit", "qiskit-aer", "qiskit-machine-learning", "matplotlib", "seaborn", "fastapi", "uvicorn", "pydantic", "PyYAML", "streamlit", "pytest")
 
 
 def config():
