@@ -97,6 +97,7 @@ def run(force=False):
     write_json(out / "evaluation_started.json", {"manifest_sha256": marker["manifest_sha256"], "freeze_version": marker["version"]})
     # Deliberately below the freeze verification and one-time-start marker.
     processed = ROOT / cfg["paths"]["processed"]
+    metadata = json.loads((processed / "data_metadata.json").read_text())
     split = np.load(processed / "split_indices.npz")
     features = np.load(processed / "features.npz")
     X = features["X"][split["test"]]
@@ -156,7 +157,8 @@ def run(force=False):
         seed_metrics.append({"seed": seed, "backend": "ideal", "average_precision": float(average_precision_score(y, seed_score))})
     stats = _bootstrap(y, scores, cfg)
     frac, mean = calibration_curve(y, scores["cascade_quantum"], n_bins=cfg["evaluation"]["reliability_bins"], strategy="quantile")
-    result = {"data_type": manifest["data_type"], "backend": "ideal", "freeze_manifest_sha256": marker["manifest_sha256"],
+    result = {"data_type": manifest["data_type"], "data_sha256": metadata["source_sha256"],
+              "backend": "ideal", "freeze_manifest_sha256": marker["manifest_sha256"],
               "test_rows": len(y), "test_frauds": int(y.sum()), "test_fraud_rate": float(y.mean()),
               "review_fee": cfg["cost"]["review_fee"], "model_metrics": measured,
               "paired_stratified_bootstrap": stats, "bootstrap_resamples": cfg["evaluation"]["bootstrap_resamples"],

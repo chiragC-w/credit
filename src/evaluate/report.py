@@ -18,6 +18,7 @@ def run():
     stats = json.loads((out / "circuit_stats.json").read_text()) if (out / "circuit_stats.json").exists() else None
     metrics = result["model_metrics"]
     lines = ["# Performance report", "", f"**{result['data_type']}**. Quantum backend: **{result['backend']}**.", "",
+             f"Source data SHA-256: `{result['data_sha256']}`.", "",
              f"Test rows: {result['test_rows']}; frauds: {result['test_frauds']}; fraud rate: {result['test_fraud_rate']:.6f}.",
              f"Missed fraud cost uses the transaction Amount; false alarm review fee: {result['review_fee']:.2f} per alert.", "",
              "Average precision is the primary ranking metric. Accuracy is shown beside the always-legitimate accuracy.", "",
