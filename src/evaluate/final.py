@@ -115,12 +115,22 @@ def run(force=False):
     began = time.perf_counter()
     scores["quantum_only"] = probability(quantum_model["calibrator"], raw_scores(quantum_model, X))
     times["quantum_only"] = time.perf_counter() - began
+    began_single = time.perf_counter()
+    raw_scores(quantum_model, X[:1])
+    single_transaction_seconds = time.perf_counter() - began_single
     scores["cascade_quantum"], qband = cascade_scores(scores["classical_only"], scores["quantum_only"],
         cal["quantum_combiner"], settings["quantum_cascade"]["low"], settings["quantum_cascade"]["high"])
     scores["cascade_rbf"], rband = cascade_scores(scores["classical_only"], scores["like_for_like/rbf_svm"],
         cal["rbf_combiner"], settings["rbf_cascade"]["low"], settings["rbf_cascade"]["high"])
-    times["cascade_quantum"] = times["classical_only"] + times["quantum_only"]
-    times["cascade_rbf"] = times["classical_only"] + times["like_for_like/rbf_svm"]
+    began = time.perf_counter()
+    if np.any(qband):
+        probability(quantum_model["calibrator"], raw_scores(quantum_model, X[qband]))
+    times["cascade_quantum"] = times["classical_only"] + time.perf_counter() - began
+    rbf_model = joblib.load(ROOT / cfg["paths"]["models"] / "like_for_like_rbf_svm.joblib")
+    began = time.perf_counter()
+    if np.any(rband):
+        probability(cal["like_for_like/rbf_svm"], _score(rbf_model, X[rband]))
+    times["cascade_rbf"] = times["classical_only"] + time.perf_counter() - began
     thresholds = {**{key: settings["baseline_thresholds"][key][threshold_key] for key in settings["baseline_thresholds"]},
                   "classical_only": settings["stage1_thresholds"][threshold_key],
                   "quantum_only": settings["quantum_thresholds"][threshold_key],
@@ -145,7 +155,9 @@ def run(force=False):
               "quantum_seeds": seed_metrics, "cascade_band": {"quantum_rows": int(qband.sum()), "quantum_frauds": int(y[qband].sum()),
                                                      "rbf_rows": int(rband.sum()), "rbf_frauds": int(y[rband].sum())},
               "reliability": {"predicted": mean.tolist(), "observed": frac.tolist()},
-              "state_memory_bytes": memory_bytes_per_state(quantum_model["reducer"].k)}
+              "state_memory_bytes": memory_bytes_per_state(quantum_model["reducer"].k),
+              "quantum_single_transaction_seconds": single_transaction_seconds,
+              "quantum_training_kernel_seconds": quantum_model["train_kernel_seconds"]}
     write_json(out / "results.json", result)
     return result
 

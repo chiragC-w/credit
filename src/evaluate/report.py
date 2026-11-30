@@ -34,6 +34,9 @@ def run():
               "| AP difference | Mean difference | 95% interval | Excludes zero |", "|---|---:|---:|---|"]
     for name, stat in result["paired_stratified_bootstrap"].items():
         lines.append(f"| {name} | {stat['difference']:.6f} | [{stat['ci95'][0]:.6f}, {stat['ci95'][1]:.6f}] | {stat['interval_excludes_zero']} |")
+    lines += ["", "## Quantum seed variation", "", "| Seed | Backend | AP |", "|---:|---|---:|"]
+    for item in result["quantum_seeds"]:
+        lines.append(f"| {item['seed']} | {item['backend']} | {item['average_precision']:.6f} |")
     band = result["cascade_band"]
     lines += ["", "## Cascade", "",
               f"Quantum band: {band['quantum_rows']} transactions, including {band['quantum_frauds']} frauds. RBF control band: {band['rbf_rows']} transactions, including {band['rbf_frauds']} frauds.",
@@ -41,6 +44,7 @@ def run():
               "", "## Other metrics", "",
               "All thresholds and five seed results are in `results.json`.",
               f"The ideal state uses {result['state_memory_bytes']} bytes per transaction at the selected qubit count.",
+              f"Measured ideal training kernel and SVM fit: {result['quantum_training_kernel_seconds']:.6f} s. Measured one-transaction ideal scoring: {result['quantum_single_transaction_seconds']:.6f} s (preprocessing included).",
               "The quadratic-form shortcut applies to ideal simulation. Hardware requires overlap circuits against support vectors per transaction; these ideal runtimes must not be presented as hardware runtimes.",
               "", "## Limitations", "",
               "An ideal shallow 8-qubit fidelity kernel is classically easy to simulate. No quantum advantage is claimed.",
