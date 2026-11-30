@@ -41,7 +41,7 @@ def fit_qsvm(X, y, method, k, gamma, C, seed):
     reducer = make_reducer(method, k, gamma, seed).fit(X[rows], y[rows])
     Z = reducer.transform(X[rows])
     start = time.perf_counter()
-    psi = states(Z, cfg["quantum"]["reps"])
+    psi = states(Z, cfg["quantum"]["reps"], cfg["quantum"]["primary_map"])
     K = np.abs(psi.conj() @ psi.T) ** 2
     svc = SVC(kernel="precomputed", C=C, class_weight="balanced", random_state=seed).fit(K, y[rows])
     M = quadratic_matrix(svc, psi)
@@ -57,7 +57,7 @@ def raw_scores(model, X):
 
 def verify_shortcut(model, X):
     Z = model["reducer"].transform(X)
-    direct = model["svc"].decision_function(np.abs(states(Z).conj() @ model["train_states"].T) ** 2)
+    direct = model["svc"].decision_function(np.abs(states(Z, model["reps"], model["map_name"]).conj() @ model["train_states"].T) ** 2)
     fast = quadratic_scores(Z, model)
     return float(np.max(np.abs(direct - fast)))
 
@@ -87,8 +87,8 @@ def run():
                     fit_X, fit_y = X[fit_rows][rows], y[fit_rows][rows]
                     reducer = make_reducer(method, k, gamma, cfg["project"]["seed"]).fit(fit_X, fit_y)
                     Z_train, Z_hold = reducer.transform(fit_X), reducer.transform(X[held_rows])
-                    train_states = states(Z_train, cfg["quantum"]["reps"])
-                    hold_states = states(Z_hold, cfg["quantum"]["reps"])
+                    train_states = states(Z_train, cfg["quantum"]["reps"], cfg["quantum"]["primary_map"])
+                    hold_states = states(Z_hold, cfg["quantum"]["reps"], cfg["quantum"]["primary_map"])
                     K_train = np.abs(train_states.conj() @ train_states.T) ** 2
                     K_hold = np.abs(hold_states.conj() @ train_states.T) ** 2
                     for C in selected_C:
