@@ -195,4 +195,6 @@ def run():
 
 if __name__ == "__main__":
     argparse.ArgumentParser().parse_args()
-    print(run())
+    # Import through the canonical module name so custom estimators pickle portably.
+    from src.baselines.train import run as canonical_run
+    print(canonical_run())
