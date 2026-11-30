@@ -1,0 +1,85 @@
+"""Render tables and a reliability plot entirely from saved result files."""
+from __future__ import annotations
+
+import argparse
+import json
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from src.common import ROOT, config
+
+
+def run():
+    cfg = config()
+    out = ROOT / cfg["paths"]["reports"]
+    result = json.loads((out / "results.json").read_text())
+    stats = json.loads((out / "circuit_stats.json").read_text()) if (out / "circuit_stats.json").exists() else None
+    metrics = result["model_metrics"]
+    lines = ["# Performance report", "", f"**{result['data_type']}**. Quantum backend: **{result['backend']}**.", "",
+             f"Test rows: {result['test_rows']}; frauds: {result['test_frauds']}; fraud rate: {result['test_fraud_rate']:.6f}.",
+             f"Missed fraud cost uses the transaction Amount; false alarm review fee: {result['review_fee']:.2f} per alert.", "",
+             "Average precision is the primary ranking metric. Accuracy is shown beside the always-legitimate accuracy.", "",
+             "| System | Backend | AP | ROC-AUC | Precision | Recall | F1 | FPR | Cost | Accuracy | Always legitimate | Score s |",
+             "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for name, m in metrics.items():
+        lines.append(f"| {name} | {m['backend']} | {m['average_precision']:.6f} | {m['roc_auc']:.6f} | {m['precision']:.6f} | {m['recall']:.6f} | {m['f1']:.6f} | {m['false_positive_rate']:.6f} | {m['expected_cost']:.2f} | {m['accuracy']:.6f} | {m['do_nothing_accuracy']:.6f} | {m['score_seconds']:.4f} |")
+    lines += ["", "| System | Recall at FPR limit | Precision in top alerts | MCC | Brier | Confusion [[TN,FP],[FN,TP]] |",
+              "|---|---:|---:|---:|---:|---|"]
+    for name, m in metrics.items():
+        lines.append(f"| {name} | {m['recall_at_fpr_limit']:.6f} | {m['precision_top_alerts']:.6f} | {m['mcc']:.6f} | {m['brier']:.6f} | {m['confusion_matrix']} |")
+    lines += ["", "## Paired stratified bootstrap", "",
+              f"Resamples: {result['bootstrap_resamples']}. A difference is treated as supported only when its 95% interval excludes zero.", "",
+              "| AP difference | Mean difference | 95% interval | Excludes zero |", "|---|---:|---:|---|"]
+    for name, stat in result["paired_stratified_bootstrap"].items():
+        lines.append(f"| {name} | {stat['difference']:.6f} | [{stat['ci95'][0]:.6f}, {stat['ci95'][1]:.6f}] | {stat['interval_excludes_zero']} |")
+    band = result["cascade_band"]
+    lines += ["", "## Cascade", "",
+              f"Quantum band: {band['quantum_rows']} transactions, including {band['quantum_frauds']} frauds. RBF control band: {band['rbf_rows']} transactions, including {band['rbf_frauds']} frauds.",
+              "A small number of frauds in a band makes its comparison weak. The Stage-1 score is used if the quantum stage fails, times out, or triggers drift fallback.",
+              "", "## Other metrics", "",
+              "All thresholds and five seed results are in `results.json`.",
+              f"The ideal state uses {result['state_memory_bytes']} bytes per transaction at the selected qubit count.",
+              "The quadratic-form shortcut applies to ideal simulation. Hardware requires overlap circuits against support vectors per transaction; these ideal runtimes must not be presented as hardware runtimes.",
+              "", "## Limitations", "",
+              "An ideal shallow 8-qubit fidelity kernel is classically easy to simulate. No quantum advantage is claimed.",
+              "The test set has few frauds, so recall estimates are uncertain. The cascade band can have still fewer.",
+              "The ULB data, if provided, cover only two days and may not transfer to other fraud patterns. Synthetic results do not measure real fraud-detection accuracy.",
+              "PCA on V1–V28 mostly selects high-variance directions; high variance need not be fraud-relevant.",
+              "Bandwidth tuning changes kernel concentration. If pairwise values crowd together, the classifier has little discrimination (Thanasilp et al.; Shaydulin and Wild).", ""]
+    if stats:
+        lines += ["## Circuit diagnostics", "", "| Map | Qubits | Depth | Two-qubit gates |", "|---|---:|---:|---:|"]
+        for name, c in stats["circuits"].items():
+            lines.append(f"| {name} | {c['qubits']} | {c['depth']} | {c['two_qubit_gates']} |")
+        lines += ["", "| Gamma | Product mean/std | Qiskit default mean/std |", "|---:|---:|---:|"]
+        for gamma, values in stats["concentration"].items():
+            a, b = values["zz_linear"], values["zz_default"]
+            lines.append(f"| {gamma} | {a['mean']:.6f} / {a['std']:.6f} | {b['mean']:.6f} / {b['std']:.6f} |")
+        noisy = stats["noisy_overlap_study"]
+        lines += ["", f"Noisy Aer overlap study: {noisy['shots']} shots, mean {noisy['mean_off_diagonal']:.6f}, standard deviation {noisy['std_off_diagonal']:.6f}. Backend: **noisy**; these values are separate from ideal model results."]
+    scaling_path = out / "scaling.json"
+    if scaling_path.exists():
+        scaling = json.loads(scaling_path.read_text())
+        lines += ["", "## Development scaling study", "", "**Synthetic validation only; backend ideal.**", "",
+                  "| Rows | Qubits | Seed | Fit s | Score s | Validation AP | Kernel bytes |", "|---:|---:|---:|---:|---:|---:|---:|"]
+        for item in scaling["row_curve"] + scaling["qubit_curve"]:
+            lines.append(f"| {item['rows']} | {item['qubits']} | {item['seed']} | {item['fit_seconds']:.4f} | {item['score_seconds']:.4f} | {item['validation_average_precision']:.6f} | {item['kernel_memory_bytes']} |")
+        lines += ["", "| Nyström landmarks | Rows | Fit s | Score s | Validation AP |", "|---:|---:|---:|---:|---:|"]
+        for item in scaling["nystrom"]:
+            lines.append(f"| {item['landmarks']} | {item['rows']} | {item['fit_seconds']:.4f} | {item['score_seconds']:.4f} | {item['validation_average_precision']:.6f} |")
+    (out / "performance_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    reliability = result["reliability"]
+    fig, ax = plt.subplots(figsize=(5, 5))
+    ax.plot([0, 1], [0, 1], "--", color="gray")
+    ax.plot(reliability["predicted"], reliability["observed"], marker="o")
+    ax.set(xlabel="Predicted fraud probability", ylabel="Observed fraud fraction", title=f"Reliability ({result['data_type']})")
+    fig.tight_layout()
+    fig.savefig(out / "figures" / "reliability.png", dpi=150)
+    plt.close(fig)
+    return out / "performance_report.md"
+
+
+if __name__ == "__main__":
+    argparse.ArgumentParser().parse_args()
+    print(run())
