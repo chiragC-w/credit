@@ -75,6 +75,7 @@ def run():
               f"The selected {selection['k']}-qubit ideal fidelity kernel is classically easy to simulate. No quantum advantage is claimed.",
               f"The test set has {result['test_frauds']} frauds; one more or fewer detected fraud changes recall by {1 / result['test_frauds']:.1%}. The cascade band has still fewer.",
               "The ULB data, if provided, cover only two days and may not transfer to other fraud patterns. Synthetic results do not measure real fraud-detection accuracy.",
+              "Time-ordered split indices were saved, but a separate time-ordered performance run was not made. It needs its own isolated freeze and one-time test evaluation.",
               "PCA on V1–V28 mostly selects high-variance directions; high variance need not be fraud-relevant.",
               "Bandwidth tuning changes kernel concentration. If pairwise values crowd together, the classifier has little discrimination (Thanasilp et al.; Shaydulin and Wild).", ""]
     if stats:

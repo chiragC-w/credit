@@ -94,6 +94,7 @@ The quadratic-form shortcut applies to ideal simulation. Hardware requires overl
 The selected 10-qubit ideal fidelity kernel is classically easy to simulate. No quantum advantage is claimed.
 The test set has 10 frauds; one more or fewer detected fraud changes recall by 10.0%. The cascade band has still fewer.
 The ULB data, if provided, cover only two days and may not transfer to other fraud patterns. Synthetic results do not measure real fraud-detection accuracy.
+Time-ordered split indices were saved, but a separate time-ordered performance run was not made. It needs its own isolated freeze and one-time test evaluation.
 PCA on V1–V28 mostly selects high-variance directions; high variance need not be fraud-relevant.
 Bandwidth tuning changes kernel concentration. If pairwise values crowd together, the classifier has little discrimination (Thanasilp et al.; Shaydulin and Wild).
 
