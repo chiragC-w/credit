@@ -172,9 +172,9 @@ def run():
             score = _score(final, Xv)
             np.save(out / f"validation_{track}_{name}.npy", score)
             val_ap = float(average_precision_score(yv, score))
-            all_results[f"{track}/{name}"] = {"trials": trials, "selected": best, "validation_average_precision": val_ap, "model": str(path.relative_to(ROOT))}
+            all_results[f"{track}/{name}"] = {"trials": trials, "selected": best, "validation_average_precision": val_ap, "model": path.relative_to(ROOT).as_posix()}
             if track == "full_strength" and (best_stage1 is None or val_ap > best_stage1["validation_average_precision"]):
-                best_stage1 = {"name": name, "validation_average_precision": val_ap, "model": str(path.relative_to(ROOT)), "score_file": f"reports/validation_{track}_{name}.npy"}
+                best_stage1 = {"name": name, "validation_average_precision": val_ap, "model": path.relative_to(ROOT).as_posix(), "score_file": f"reports/validation_{track}_{name}.npy"}
             write_json(out / "baseline_trials.json", {"data_type": json.loads((ROOT / cfg["paths"]["processed"] / "data_metadata.json").read_text())["data_type"], "results": all_results, "stage1": best_stage1})
     # Comparison only: SMOTE is fit inside each fold, never on validation or test.
     smote_trials = []

@@ -35,6 +35,10 @@ def run():
               "| AP difference | Mean difference | 95% interval | Excludes zero |", "|---|---:|---:|---|"]
     for name, stat in result["paired_stratified_bootstrap"].items():
         lines.append(f"| {name} | {stat['difference']:.6f} | [{stat['ci95'][0]:.6f}, {stat['ci95'][1]:.6f}] | {stat['interval_excludes_zero']} |")
+    lines += [""]
+    for name, stat in result["paired_stratified_bootstrap"].items():
+        outcome = ("higher" if stat["difference"] > 0 else "lower") if stat["interval_excludes_zero"] else "unresolved"
+        lines.append(f"- {name}: {outcome} by the paired 95% interval.")
     lines += ["", "## Quantum seed variation", "", "| Seed | Backend | AP |", "|---:|---|---:|"]
     for item in result["quantum_seeds"]:
         lines.append(f"| {item['seed']} | {item['backend']} | {item['average_precision']:.6f} |")

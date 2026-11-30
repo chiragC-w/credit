@@ -166,7 +166,7 @@ def run(new_freeze=False):
              ROOT / cfg["paths"]["processed"] / "development_labels.npz", out / "cascade_validation.json"]
     manifest = {"version": 1 if old_manifest is None else old_manifest["version"] + 1,
                 "data_type": json.loads((ROOT / cfg["paths"]["processed"] / "data_metadata.json").read_text())["data_type"],
-                "backend": "ideal", "artifacts": {str(p.relative_to(ROOT)): sha256(p) for p in files},
+                "backend": "ideal", "artifacts": {p.relative_to(ROOT).as_posix(): sha256(p) for p in files},
                 "stage1": baseline["stage1"], "frozen_thresholds": settings}
     if old_manifest is not None:
         shutil.copy2(out / "model_manifest.json", out / f"model_manifest_v{old_manifest['version']}.json")
