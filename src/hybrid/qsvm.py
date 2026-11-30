@@ -104,7 +104,7 @@ def run():
     out = ROOT / cfg["paths"]["reports"]
     write_json(out / "quantum_trials.json", {"data_type": json.loads((ROOT / cfg["paths"]["processed"] / "data_metadata.json").read_text())["data_type"],
                                                      "trials": trials, "selected": best, "trial_budget": cfg["quantum"]["trials"], "backend": "ideal"})
-    write_json(out / "quantum_selection.json", {key: best[key] for key in ("method", "k", "gamma", "C", "mean_average_precision")})
+    write_json(out / "quantum_selection.json", {**{key: best[key] for key in ("method", "k", "gamma", "C", "mean_average_precision")}, "backend": "ideal"})
     models = ROOT / cfg["paths"]["models"]
     models.mkdir(exist_ok=True)
     seed_results = []
