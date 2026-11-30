@@ -33,16 +33,17 @@ baselines:
   autoencoder_hidden: 16
   autoencoder_lr: 0.001
   search:
-    logistic_C: [0.001, 0.01, 0.1, 1, 10, 100]
-    random_forest_n_estimators: [100, 200, 400]
+    logistic_C_bounds: [0.0001, 1000]
+    random_forest_n_estimators_bounds: [100, 500]
     random_forest_max_depth: [4, 8, 16, null]
-    xgboost_n_estimators: [100, 200, 400]
+    random_forest_min_samples_leaf: [1, 2, 4, 8]
+    xgboost_n_estimators_bounds: [100, 500]
     xgboost_max_depth: [3, 5, 7]
-    xgboost_learning_rate: [0.01, 0.05, 0.1]
-    isolation_n_estimators: [100, 200, 400]
-    isolation_max_samples: [0.25, 0.5, 1.0]
-    svm_C: [0.1, 1, 10, 100]
-    svm_gamma: [0.01, 0.1, 1, 10]
+    xgboost_learning_rate_bounds: [0.005, 0.2]
+    isolation_n_estimators_bounds: [100, 400]
+    isolation_max_samples_bounds: [0.2, 1.0]
+    svm_C_bounds: [0.01, 1000]
+    svm_gamma_bounds: [0.001, 10]
 reduce:
   methods: [pca, mutual_info, autoencoder]
   k_values: [4, 6, 8, 10]

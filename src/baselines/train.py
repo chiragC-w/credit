@@ -72,18 +72,25 @@ def trial_params(name, rng, cfg):
     def pick(key):
         value = grid[key][int(rng.integers(len(grid[key])))]
         return value.item() if isinstance(value, np.generic) else value
+    def loguniform(key):
+        lower, upper = grid[key]
+        return float(np.exp(rng.uniform(np.log(lower), np.log(upper))))
+    def integer(key):
+        lower, upper = grid[key]
+        return int(rng.integers(lower, upper + 1))
     if name == "logistic":
-        return {"C": pick("logistic_C")}
+        return {"C": loguniform("logistic_C_bounds")}
     if name == "random_forest":
-        return {"n_estimators": pick("random_forest_n_estimators"), "max_depth": pick("random_forest_max_depth")}
+        return {"n_estimators": integer("random_forest_n_estimators_bounds"), "max_depth": pick("random_forest_max_depth"),
+                "min_samples_leaf": pick("random_forest_min_samples_leaf")}
     if name == "xgboost":
-        return {"n_estimators": pick("xgboost_n_estimators"), "max_depth": pick("xgboost_max_depth"),
-                "learning_rate": pick("xgboost_learning_rate")}
+        return {"n_estimators": integer("xgboost_n_estimators_bounds"), "max_depth": pick("xgboost_max_depth"),
+                "learning_rate": loguniform("xgboost_learning_rate_bounds")}
     if name == "isolation_forest":
-        return {"n_estimators": pick("isolation_n_estimators"), "max_samples": pick("isolation_max_samples")}
+        return {"n_estimators": integer("isolation_n_estimators_bounds"), "max_samples": float(rng.uniform(*grid["isolation_max_samples_bounds"]))}
     if name == "autoencoder":
         return {"hidden": int(rng.choice([8, 16, 32, 64])), "lr": float(rng.choice([0.0001, 0.001, 0.01]))}
-    return {"C": pick("svm_C"), "gamma": pick("svm_gamma")}
+    return {"C": loguniform("svm_C_bounds"), "gamma": loguniform("svm_gamma_bounds")}
 
 
 def make_model(name, params, seed, y):
