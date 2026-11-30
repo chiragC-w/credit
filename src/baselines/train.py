@@ -59,11 +59,12 @@ class AnomalyAutoencoder(BaseEstimator):
 
 
 def sample_fit_rows(y, seed, ratio):
-    rng = np.random.default_rng(seed)
     pos = np.flatnonzero(y == 1)
     neg = np.flatnonzero(y == 0)
     take = min(len(neg), ratio * len(pos))
-    return np.sort(np.r_[pos, rng.choice(neg, take, replace=False)])
+    sampler = RandomUnderSampler(sampling_strategy={0: take, 1: len(pos)}, random_state=seed)
+    sampler.fit_resample(np.arange(len(y)).reshape(-1, 1), y)
+    return np.sort(sampler.sample_indices_)
 
 
 def trial_params(name, rng, cfg):

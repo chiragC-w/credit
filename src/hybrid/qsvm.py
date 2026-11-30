@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from itertools import product
 import json
 import time
 
@@ -71,11 +72,16 @@ def run():
                                  random_state=cfg["project"]["seed"]).split(X, y))
     trials = []
     best = None
-    for method in cfg["reduce"]["methods"]:
-        for k in cfg["reduce"]["k_values"]:
-            for gamma in cfg["quantum"]["gamma_values"]:
+    combinations = list(product(cfg["reduce"]["methods"], cfg["reduce"]["k_values"],
+                                cfg["quantum"]["gamma_values"], cfg["quantum"]["C_values"]))
+    rng = np.random.default_rng(cfg["project"]["seed"])
+    chosen = [combinations[i] for i in rng.choice(len(combinations), size=cfg["quantum"]["trials"], replace=False)]
+    grouped = {}
+    for method, k, gamma, C in chosen:
+        grouped.setdefault((method, k, gamma), []).append(C)
+    for (method, k, gamma), selected_C in grouped.items():
                 began = time.perf_counter()
-                fold_scores = {C: [] for C in cfg["quantum"]["C_values"]}
+                fold_scores = {C: [] for C in selected_C}
                 for fit_rows, held_rows in folds:
                     rows = sample_fit_rows(y[fit_rows], cfg["project"]["seed"], cfg["baselines"]["undersample_ratio"])
                     fit_X, fit_y = X[fit_rows][rows], y[fit_rows][rows]
@@ -85,7 +91,7 @@ def run():
                     hold_states = states(Z_hold, cfg["quantum"]["reps"])
                     K_train = np.abs(train_states.conj() @ train_states.T) ** 2
                     K_hold = np.abs(hold_states.conj() @ train_states.T) ** 2
-                    for C in cfg["quantum"]["C_values"]:
+                    for C in selected_C:
                         svc = SVC(kernel="precomputed", C=C, class_weight="balanced", random_state=cfg["project"]["seed"]).fit(K_train, fit_y)
                         fold_scores[C].append(average_precision_score(y[held_rows], svc.decision_function(K_hold)))
                 for C, scores in fold_scores.items():
@@ -97,7 +103,7 @@ def run():
                         best = item
     out = ROOT / cfg["paths"]["reports"]
     write_json(out / "quantum_trials.json", {"data_type": json.loads((ROOT / cfg["paths"]["processed"] / "data_metadata.json").read_text())["data_type"],
-                                                     "trials": trials, "selected": best, "backend": "ideal"})
+                                                     "trials": trials, "selected": best, "trial_budget": cfg["quantum"]["trials"], "backend": "ideal"})
     write_json(out / "quantum_selection.json", {key: best[key] for key in ("method", "k", "gamma", "C", "mean_average_precision")})
     models = ROOT / cfg["paths"]["models"]
     models.mkdir(exist_ok=True)

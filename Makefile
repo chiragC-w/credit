@@ -17,6 +17,7 @@ evaluate:
 	$(PYTHON) -m src.evaluate.final
 diagnostics:
 	$(PYTHON) -m src.diagnostics.run
+	$(PYTHON) -m src.diagnostics.scaling
 report:
 	$(PYTHON) -m src.evaluate.report
 test:
@@ -31,4 +32,5 @@ all: data
 	$(PYTHON) -m src.hybrid.cascade
 	$(PYTHON) -m src.evaluate.final
 	$(PYTHON) -m src.diagnostics.run
+	$(PYTHON) -m src.diagnostics.scaling
 	$(PYTHON) -m src.evaluate.report

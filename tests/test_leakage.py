@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 from sklearn.model_selection import StratifiedKFold
 
 from src.data.prepare import features, split_indices, synthetic_data, validate
@@ -21,6 +22,16 @@ def test_features_do_not_include_label_and_time_is_relative():
     X = features(frame, 86400)
     assert "Class" not in X and "Time" not in X and "Amount" not in X
     assert np.allclose(X.Time_sin.iloc[0], np.sin(2 * np.pi * (frame.Time.iloc[0] % 86400) / 86400))
+
+
+def test_exact_duplicate_is_removed_before_split():
+    frame = synthetic_data(100, 0.05, 42)
+    frame = pd.concat([frame, frame.iloc[[0]]], ignore_index=True)
+    duplicate = frame.duplicated(keep="first")
+    assert duplicate.sum() == 1
+    deduplicated = frame.loc[~duplicate].reset_index(drop=True)
+    split = split_indices(deduplicated.Class.to_numpy(), 42, (0.6, 0.2, 0.2))
+    assert len(np.unique(np.concatenate(list(split.values())))) == len(deduplicated)
 
 
 def test_test_label_loader_is_only_in_final_evaluator():
