@@ -120,6 +120,12 @@ def run(new_freeze=False):
     stage_thresholds = thresholds(y, stage, amounts)
     q_path = models_dir / f"qsvm_seed_{cfg['project']['seed']}.joblib"
     q_model = joblib.load(q_path)
+    reducer_path = models_dir / "selected_reducer.joblib"
+    scaler_path = models_dir / "selected_scaler.joblib"
+    matrix_path = models_dir / "selected_qsvm_M.npy"
+    joblib.dump(q_model["reducer"], reducer_path)
+    joblib.dump(q_model["reducer"].scaler_, scaler_path)
+    np.save(matrix_path, q_model["M"])
     q_raw = raw_scores(q_model, data["X_validation"])
     quantum = probability(q_model["calibrator"], q_raw)
     q_thresholds = thresholds(y, quantum, amounts)
@@ -154,7 +160,7 @@ def run(new_freeze=False):
     np.save(out / "validation_cascade_quantum.npy", q_band["score"])
     np.save(out / "validation_cascade_rbf.npy", r_band["score"])
     seed_models = [models_dir / f"qsvm_seed_{seed}.joblib" for seed in cfg["project"]["seeds"]]
-    files = baseline_paths + seed_models + [stage_path, q_path, rbf_path, cal_path, ROOT / "configs" / "experiment.yaml",
+    files = baseline_paths + seed_models + [stage_path, q_path, reducer_path, scaler_path, matrix_path, rbf_path, cal_path, ROOT / "configs" / "experiment.yaml",
              ROOT / cfg["paths"]["processed"] / "split_indices.npz",
              ROOT / cfg["paths"]["processed"] / "features.npz",
              ROOT / cfg["paths"]["processed"] / "development_labels.npz", out / "cascade_validation.json"]
