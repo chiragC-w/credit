@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import time
 
 import joblib
@@ -86,6 +87,13 @@ def _bootstrap(y, scores, cfg):
 def run(force=False):
     cfg, manifest, marker = _verify_freeze(force)
     out = ROOT / cfg["paths"]["reports"]
+    old_start = out / "evaluation_started.json"
+    if force and old_start.exists():
+        previous = json.loads(old_start.read_text())
+        old_version = previous["freeze_version"]
+        if (out / "results.json").exists():
+            shutil.copy2(out / "results.json", out / f"results_freeze_v{old_version}.json")
+        shutil.copy2(old_start, out / f"evaluation_started_v{old_version}.json")
     write_json(out / "evaluation_started.json", {"manifest_sha256": marker["manifest_sha256"], "freeze_version": marker["version"]})
     # Deliberately below the freeze verification and one-time-start marker.
     processed = ROOT / cfg["paths"]["processed"]

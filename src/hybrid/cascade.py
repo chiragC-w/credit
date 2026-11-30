@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import shutil
 
 import joblib
 import numpy as np
@@ -24,7 +25,7 @@ def expected_cost(y, prediction, amount, review_fee):
 def thresholds(y, score, amount):
     cfg = config()
     fee = cfg["cost"]["review_fee"]
-    candidates = np.unique(np.r_[0, score, 1])
+    candidates = np.unique(np.r_[0, score, 1, np.nextafter(1.0, 2.0)])
     f1_values = np.array([f1_score(y, score >= t, zero_division=0) for t in candidates])
     costs = np.array([expected_cost(y, score >= t, amount, fee) for t in candidates])
     fpr, tpr, roc_thresholds = roc_curve(y, score)
@@ -32,7 +33,7 @@ def thresholds(y, score, amount):
     at_fpr = int(eligible[np.argmax(tpr[eligible])])
     return {"max_f1": float(candidates[np.argmax(f1_values)]),
             "min_expected_cost": float(candidates[np.argmin(costs)]),
-            "max_recall_at_fpr_limit": float(roc_thresholds[at_fpr]),
+            "max_recall_at_fpr_limit": float(roc_thresholds[at_fpr] if np.isfinite(roc_thresholds[at_fpr]) else np.nextafter(1.0, 2.0)),
             "validation_min_cost": float(np.min(costs))}
 
 
@@ -92,12 +93,20 @@ def _band_search(stage, second, y, amount, seed):
     return combiner, best
 
 
-def run():
+def run(new_freeze=False):
     cfg = config()
     out = ROOT / cfg["paths"]["reports"]
     models_dir = ROOT / cfg["paths"]["models"]
+    old_manifest = None
     if (out / "freeze_marker.json").exists():
-        raise RuntimeError("Existing freeze; rerun requires a documented new freeze, not mutation")
+        if not new_freeze:
+            raise RuntimeError("Existing freeze; rerun requires --new-freeze with changed model artifacts")
+        old_manifest = json.loads((out / "model_manifest.json").read_text())
+        changed_inputs = [relative for relative, digest in old_manifest["artifacts"].items()
+                          if (relative.startswith("models/") or relative == "configs/experiment.yaml")
+                          and (not (ROOT / relative).exists() or sha256(ROOT / relative) != digest)]
+        if not changed_inputs:
+            raise RuntimeError("New freeze requires a changed model or config before cascade fitting")
     data = development_data()
     y = data["y_validation"]
     splits = np.load(ROOT / cfg["paths"]["processed"] / "split_indices.npz")
@@ -149,14 +158,20 @@ def run():
              ROOT / cfg["paths"]["processed"] / "split_indices.npz",
              ROOT / cfg["paths"]["processed"] / "features.npz",
              ROOT / cfg["paths"]["processed"] / "development_labels.npz", out / "cascade_validation.json"]
-    manifest = {"version": 1, "data_type": json.loads((ROOT / cfg["paths"]["processed"] / "data_metadata.json").read_text())["data_type"],
+    manifest = {"version": 1 if old_manifest is None else old_manifest["version"] + 1,
+                "data_type": json.loads((ROOT / cfg["paths"]["processed"] / "data_metadata.json").read_text())["data_type"],
                 "backend": "ideal", "artifacts": {str(p.relative_to(ROOT)): sha256(p) for p in files},
                 "stage1": baseline["stage1"], "frozen_thresholds": settings}
+    if old_manifest is not None:
+        shutil.copy2(out / "model_manifest.json", out / f"model_manifest_v{old_manifest['version']}.json")
+        shutil.copy2(out / "freeze_marker.json", out / f"freeze_marker_v{old_manifest['version']}.json")
     write_json(out / "model_manifest.json", manifest)
-    write_json(out / "freeze_marker.json", {"manifest_sha256": sha256(out / "model_manifest.json"), "version": 1})
+    write_json(out / "freeze_marker.json", {"manifest_sha256": sha256(out / "model_manifest.json"), "version": manifest["version"]})
     return settings
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser().parse_args()
-    print(run())
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--new-freeze", action="store_true")
+    args = parser.parse_args()
+    print(run(args.new_freeze))
