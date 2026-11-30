@@ -1,0 +1,72 @@
+project:
+  name: qml-fraud-detection
+  seed: 42
+  seeds: [42, 43, 44, 45, 46]
+  backend: ideal
+  synthetic_label: SYNTHETIC - not ULB data
+paths:
+  raw: data/raw/creditcard.csv
+  processed: data/processed
+  models: models
+  reports: reports
+data:
+  synthetic_rows: 5000
+  synthetic_fraud_rate: 0.01
+  train_fraction: 0.6
+  validation_fraction: 0.2
+  test_fraction: 0.2
+  cv_folds: 5
+  time_period_seconds: 86400
+  split_seed: 42
+cost:
+  review_fee: 5.0
+baselines:
+  trials: 50
+  undersample_ratio: 4
+  undersample_sizes: [500, 1000, 1500, 2000, 3000]
+  undersample_draws: 5
+  stage1_metric: average_precision
+  threshold_fpr: 0.001
+  deployment_threshold_strategy: min_expected_cost
+  autoencoder_epochs: 20
+  autoencoder_patience: 4
+  autoencoder_hidden: 16
+  autoencoder_lr: 0.001
+  search:
+    logistic_C: [0.001, 0.01, 0.1, 1, 10, 100]
+    random_forest_n_estimators: [100, 200, 400]
+    random_forest_max_depth: [4, 8, 16, null]
+    xgboost_n_estimators: [100, 200, 400]
+    xgboost_max_depth: [3, 5, 7]
+    xgboost_learning_rate: [0.01, 0.05, 0.1]
+    isolation_n_estimators: [100, 200, 400]
+    isolation_max_samples: [0.25, 0.5, 1.0]
+    svm_C: [0.1, 1, 10, 100]
+    svm_gamma: [0.01, 0.1, 1, 10]
+reduce:
+  methods: [pca, mutual_info, autoencoder]
+  k_values: [4, 6, 8, 10]
+  default_k: 8
+  clip: 3.0
+quantum:
+  primary_map: zz_linear
+  maps: [angle, zz_linear, zz_full, zz_default]
+  reps: 2
+  gamma_values: [0.1, 0.25, 0.5, 1.0]
+  C_values: [0.1, 1, 10, 100]
+  chunk_rows: 256
+  concentration_samples: 300
+  concentration_seed: 42
+  kernel_tolerance: 1.0e-8
+  nystrom_landmarks: [50, 100, 200, 300]
+  scaling_rows: [500, 1000, 1500, 2000, 3000]
+  scaling_qubits: [4, 6, 8, 10]
+hybrid:
+  cascade_band_quantiles: [0.01, 0.05, 0.1, 0.2, 0.4]
+  timeout_seconds: 10
+  drift_max_mean_shift: 3.0
+evaluation:
+  bootstrap_resamples: 2000
+  top_alerts: 100
+  fpr_limit: 0.001
+  reliability_bins: 10
