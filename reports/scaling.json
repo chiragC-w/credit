@@ -1,0 +1,362 @@
+{
+  "backend": "ideal",
+  "data_type": "SYNTHETIC - not ULB data",
+  "nystrom": [
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.34650330001022667,
+      "landmarks": 50,
+      "qubits": 8,
+      "rows": 3000,
+      "score_seconds": 0.09500989993102849,
+      "validation_average_precision": 0.3168717587122121
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.3660314000444487,
+      "landmarks": 100,
+      "qubits": 8,
+      "rows": 3000,
+      "score_seconds": 0.09068499994464219,
+      "validation_average_precision": 0.31973187462336333
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.41493669990450144,
+      "landmarks": 200,
+      "qubits": 8,
+      "rows": 3000,
+      "score_seconds": 0.10346810007467866,
+      "validation_average_precision": 0.32311507826234837
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.4832232999615371,
+      "landmarks": 300,
+      "qubits": 8,
+      "rows": 3000,
+      "score_seconds": 0.09647270001005381,
+      "validation_average_precision": 0.3235086616273941
+    }
+  ],
+  "provenance": {
+    "config_sha256": "2d0f7cffd5c5182dd1890d1e62c45019fdb465e9f6040a3f450582fcc5889a5c",
+    "created_utc": "2026-11-30T15:49:20.473440+00:00",
+    "git_commit": "c1ed338eb11b8ec0cb1008ed7c19882be3288bcd",
+    "packages": {
+      "PyYAML": "6.0.3",
+      "fastapi": "0.123.4",
+      "imbalanced-learn": "0.14.2",
+      "matplotlib": "3.10.7",
+      "numpy": "2.5.3",
+      "pandas": "3.0.5",
+      "pydantic": "2.12.5",
+      "pytest": "9.0.1",
+      "qiskit": "2.6.2",
+      "qiskit-aer": "0.18.4",
+      "qiskit-machine-learning": "0.9.1",
+      "scikit-learn": "1.9.1",
+      "seaborn": "0.13.2",
+      "streamlit": "1.67.0",
+      "torch": "2.9.1",
+      "uvicorn": "0.38.0",
+      "xgboost": "3.1.2"
+    },
+    "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "qubit_curve": [
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.0536638000048697,
+      "kernel_memory_bytes": 18000000,
+      "qubits": 4,
+      "rows": 1500,
+      "score_seconds": 0.0231649000197649,
+      "seed": 42,
+      "validation_average_precision": 0.18716734074770025
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.06409760005772114,
+      "kernel_memory_bytes": 18000000,
+      "qubits": 6,
+      "rows": 1500,
+      "score_seconds": 0.03184720000717789,
+      "seed": 42,
+      "validation_average_precision": 0.1956432888362974
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.20622409996576607,
+      "kernel_memory_bytes": 18000000,
+      "qubits": 8,
+      "rows": 1500,
+      "score_seconds": 0.127683800063096,
+      "seed": 42,
+      "validation_average_precision": 0.3382509620276737
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.8977326001040637,
+      "kernel_memory_bytes": 18000000,
+      "qubits": 10,
+      "rows": 1500,
+      "score_seconds": 0.581035399925895,
+      "seed": 42,
+      "validation_average_precision": 0.6010313060922816
+    }
+  ],
+  "row_curve": [
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.052976900013163686,
+      "kernel_memory_bytes": 2000000,
+      "qubits": 8,
+      "rows": 500,
+      "score_seconds": 0.09924269991461188,
+      "seed": 42,
+      "validation_average_precision": 0.3333255633824158
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.04232760006561875,
+      "kernel_memory_bytes": 2000000,
+      "qubits": 8,
+      "rows": 500,
+      "score_seconds": 0.1002271999605,
+      "seed": 43,
+      "validation_average_precision": 0.3314174786807455
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.03918680001515895,
+      "kernel_memory_bytes": 2000000,
+      "qubits": 8,
+      "rows": 500,
+      "score_seconds": 0.10298209998290986,
+      "seed": 44,
+      "validation_average_precision": 0.3259583941726799
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.039780299994163215,
+      "kernel_memory_bytes": 2000000,
+      "qubits": 8,
+      "rows": 500,
+      "score_seconds": 0.10900080006103963,
+      "seed": 45,
+      "validation_average_precision": 0.3696991281632712
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.03753569989930838,
+      "kernel_memory_bytes": 2000000,
+      "qubits": 8,
+      "rows": 500,
+      "score_seconds": 0.10437670000828803,
+      "seed": 46,
+      "validation_average_precision": 0.33432058086008415
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.1335426999721676,
+      "kernel_memory_bytes": 8000000,
+      "qubits": 8,
+      "rows": 1000,
+      "score_seconds": 0.11592979996930808,
+      "seed": 42,
+      "validation_average_precision": 0.35016477982475636
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.1268063000170514,
+      "kernel_memory_bytes": 8000000,
+      "qubits": 8,
+      "rows": 1000,
+      "score_seconds": 0.1144312999676913,
+      "seed": 43,
+      "validation_average_precision": 0.34142311287351756
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.12622490001376718,
+      "kernel_memory_bytes": 8000000,
+      "qubits": 8,
+      "rows": 1000,
+      "score_seconds": 0.11182400002144277,
+      "seed": 44,
+      "validation_average_precision": 0.3383138952494751
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.12922420003451407,
+      "kernel_memory_bytes": 8000000,
+      "qubits": 8,
+      "rows": 1000,
+      "score_seconds": 0.11481499997898936,
+      "seed": 45,
+      "validation_average_precision": 0.33639364195129934
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.1274453999940306,
+      "kernel_memory_bytes": 8000000,
+      "qubits": 8,
+      "rows": 1000,
+      "score_seconds": 0.11403900000732392,
+      "seed": 46,
+      "validation_average_precision": 0.3093841281823304
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.2049961999291554,
+      "kernel_memory_bytes": 18000000,
+      "qubits": 8,
+      "rows": 1500,
+      "score_seconds": 0.1233697000425309,
+      "seed": 42,
+      "validation_average_precision": 0.3382509620276737
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.20721200003754348,
+      "kernel_memory_bytes": 18000000,
+      "qubits": 8,
+      "rows": 1500,
+      "score_seconds": 0.1242871000431478,
+      "seed": 43,
+      "validation_average_precision": 0.3210045735439204
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.21191369998268783,
+      "kernel_memory_bytes": 18000000,
+      "qubits": 8,
+      "rows": 1500,
+      "score_seconds": 0.13468020001892,
+      "seed": 44,
+      "validation_average_precision": 0.3394064707222602
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.20624379999935627,
+      "kernel_memory_bytes": 18000000,
+      "qubits": 8,
+      "rows": 1500,
+      "score_seconds": 0.12285290006548166,
+      "seed": 45,
+      "validation_average_precision": 0.3393018929083691
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.20997319999150932,
+      "kernel_memory_bytes": 18000000,
+      "qubits": 8,
+      "rows": 1500,
+      "score_seconds": 0.12528420006856322,
+      "seed": 46,
+      "validation_average_precision": 0.32441482258025783
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.3020696999737993,
+      "kernel_memory_bytes": 32000000,
+      "qubits": 8,
+      "rows": 2000,
+      "score_seconds": 0.1455215000314638,
+      "seed": 42,
+      "validation_average_precision": 0.3398518278266963
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.29512899997644126,
+      "kernel_memory_bytes": 32000000,
+      "qubits": 8,
+      "rows": 2000,
+      "score_seconds": 0.1302735999925062,
+      "seed": 43,
+      "validation_average_precision": 0.34182000436177123
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.296582099981606,
+      "kernel_memory_bytes": 32000000,
+      "qubits": 8,
+      "rows": 2000,
+      "score_seconds": 0.13008080003783107,
+      "seed": 44,
+      "validation_average_precision": 0.30475702601305493
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.2912432999582961,
+      "kernel_memory_bytes": 32000000,
+      "qubits": 8,
+      "rows": 2000,
+      "score_seconds": 0.1300056999316439,
+      "seed": 45,
+      "validation_average_precision": 0.3025265767729617
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.2944316000211984,
+      "kernel_memory_bytes": 32000000,
+      "qubits": 8,
+      "rows": 2000,
+      "score_seconds": 0.14827809995040298,
+      "seed": 46,
+      "validation_average_precision": 0.3040114693220283
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.5150899000000209,
+      "kernel_memory_bytes": 72000000,
+      "qubits": 8,
+      "rows": 3000,
+      "score_seconds": 0.15567590005230159,
+      "seed": 42,
+      "validation_average_precision": 0.3105518722662078
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.5308078000089154,
+      "kernel_memory_bytes": 72000000,
+      "qubits": 8,
+      "rows": 3000,
+      "score_seconds": 0.16324580006767064,
+      "seed": 43,
+      "validation_average_precision": 0.3105518722662078
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.5139534999616444,
+      "kernel_memory_bytes": 72000000,
+      "qubits": 8,
+      "rows": 3000,
+      "score_seconds": 0.1589684000937268,
+      "seed": 44,
+      "validation_average_precision": 0.3105518722662078
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.5145900999195874,
+      "kernel_memory_bytes": 72000000,
+      "qubits": 8,
+      "rows": 3000,
+      "score_seconds": 0.15575590007938445,
+      "seed": 45,
+      "validation_average_precision": 0.3105518722662078
+    },
+    {
+      "backend": "ideal",
+      "fit_seconds": 0.5213390999706462,
+      "kernel_memory_bytes": 72000000,
+      "qubits": 8,
+      "rows": 3000,
+      "score_seconds": 0.15600760001689196,
+      "seed": 46,
+      "validation_average_precision": 0.3105518722662078
+    }
+  ],
+  "validation_only": true
+}

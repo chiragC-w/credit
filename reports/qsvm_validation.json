@@ -1,0 +1,89 @@
+{
+  "backend": "ideal",
+  "provenance": {
+    "config_sha256": "9a6dd830124ce773c2c40624c09d97843212f7a98c8a4a068b1283b8d79eda8c",
+    "created_utc": "2026-11-30T15:30:03.840485+00:00",
+    "git_commit": "ddbda06dd6940d37a4d8eb38a4e2a14354b41ce2",
+    "packages": {
+      "PyYAML": "6.0.3",
+      "fastapi": "0.123.4",
+      "imbalanced-learn": "0.14.2",
+      "matplotlib": "3.10.7",
+      "numpy": "2.5.3",
+      "pandas": "3.0.5",
+      "pydantic": "2.12.5",
+      "qiskit": "2.6.2",
+      "qiskit-aer": "0.18.4",
+      "qiskit-machine-learning": "0.9.1",
+      "scikit-learn": "1.9.1",
+      "seaborn": "0.13.2",
+      "torch": "2.9.1",
+      "uvicorn": "0.38.0",
+      "xgboost": "3.1.2"
+    },
+    "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "seeds": [
+    {
+      "backend": "ideal",
+      "seed": 42,
+      "shortcut_max_abs_error": 2.1538326677728037e-13,
+      "support_vectors": 56,
+      "training_kernel_seconds": 0.09711850003805012,
+      "training_rows": 150,
+      "validation_average_precision": 0.49723598199387575
+    },
+    {
+      "backend": "ideal",
+      "seed": 43,
+      "shortcut_max_abs_error": 2.1671553440683056e-13,
+      "support_vectors": 60,
+      "training_kernel_seconds": 0.0895186000270769,
+      "training_rows": 150,
+      "validation_average_precision": 0.5833349000453808
+    },
+    {
+      "backend": "ideal",
+      "seed": 44,
+      "shortcut_max_abs_error": 2.2248869413488137e-13,
+      "support_vectors": 55,
+      "training_kernel_seconds": 0.1648124000057578,
+      "training_rows": 150,
+      "validation_average_precision": 0.4982429148522378
+    },
+    {
+      "backend": "ideal",
+      "seed": 45,
+      "shortcut_max_abs_error": 1.8607337892717624e-13,
+      "support_vectors": 58,
+      "training_kernel_seconds": 0.3033112999983132,
+      "training_rows": 150,
+      "validation_average_precision": 0.5691492195634624
+    },
+    {
+      "backend": "ideal",
+      "seed": 46,
+      "shortcut_max_abs_error": 2.0161650127192843e-13,
+      "support_vectors": 61,
+      "training_kernel_seconds": 0.15148000000044703,
+      "training_rows": 150,
+      "validation_average_precision": 0.5218682865455689
+    }
+  ],
+  "selected": {
+    "C": 10,
+    "backend": "ideal",
+    "fold_average_precision": [
+      0.45723663595914016,
+      0.7107142857142856,
+      0.3333160303748539,
+      0.2600490196078431,
+      0.580795496493171
+    ],
+    "gamma": 0.1,
+    "k": 10,
+    "mean_average_precision": 0.4684222936298587,
+    "method": "pca",
+    "seconds": 2.959106499911286
+  }
+}

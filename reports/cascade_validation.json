@@ -1,0 +1,152 @@
+{
+  "backend": "ideal",
+  "baseline_thresholds": {
+    "full_strength/autoencoder": {
+      "max_f1": 0.014750385656952858,
+      "max_recall_at_fpr_limit": 0.01961449347436428,
+      "min_expected_cost": 0.014750385656952858,
+      "validation_min_cost": 96.26215187334043
+    },
+    "full_strength/isolation_forest": {
+      "max_f1": 0.010317557924021262,
+      "max_recall_at_fpr_limit": 0.010476027723126145,
+      "min_expected_cost": 0.010476027723126145,
+      "validation_min_cost": 142.95412934317602
+    },
+    "full_strength/logistic": {
+      "max_f1": 0.07839028132002314,
+      "max_recall_at_fpr_limit": 0.08001591643286105,
+      "min_expected_cost": 0.07871663569246194,
+      "validation_min_cost": 61.967417530028925
+    },
+    "full_strength/random_forest": {
+      "max_f1": 0.014071763091041965,
+      "max_recall_at_fpr_limit": 1.0000000000000002,
+      "min_expected_cost": 0.014071763091041965,
+      "validation_min_cost": 61.967417530028925
+    },
+    "full_strength/rbf_svm": {
+      "max_f1": 0.7453567272476603,
+      "max_recall_at_fpr_limit": 0.7453567272476603,
+      "min_expected_cost": 0.7453567272476603,
+      "validation_min_cost": 47.24153426168671
+    },
+    "full_strength/xgboost": {
+      "max_f1": 0.06879586726427078,
+      "max_recall_at_fpr_limit": 0.1754642128944397,
+      "min_expected_cost": 0.06879586726427078,
+      "validation_min_cost": 56.967417530028925
+    },
+    "like_for_like/autoencoder": {
+      "max_f1": 0.009992891922593117,
+      "max_recall_at_fpr_limit": 0.009992891922593117,
+      "min_expected_cost": 0.009992891922593117,
+      "validation_min_cost": 139.42553696084235
+    },
+    "like_for_like/isolation_forest": {
+      "max_f1": 0.010693890201721819,
+      "max_recall_at_fpr_limit": 1.0000000000000002,
+      "min_expected_cost": 0.010693890201721819,
+      "validation_min_cost": 82.49769466898367
+    },
+    "like_for_like/logistic": {
+      "max_f1": 0.010001154869685943,
+      "max_recall_at_fpr_limit": 0.010001158511041733,
+      "min_expected_cost": 0.010001156608537747,
+      "validation_min_cost": 77.66975395877832
+    },
+    "like_for_like/random_forest": {
+      "max_f1": 0.03650200823531475,
+      "max_recall_at_fpr_limit": 0.0711653521842481,
+      "min_expected_cost": 0.03941206707165357,
+      "validation_min_cost": 71.96741753002892
+    },
+    "like_for_like/rbf_svm": {
+      "max_f1": 0.19735979715102023,
+      "max_recall_at_fpr_limit": 0.3475669162327904,
+      "min_expected_cost": 0.2599539814097543,
+      "validation_min_cost": 52.241534261686716
+    },
+    "like_for_like/xgboost": {
+      "max_f1": 0.07816670089960098,
+      "max_recall_at_fpr_limit": 0.08482727408409119,
+      "min_expected_cost": 0.07954337447881699,
+      "validation_min_cost": 76.96741753002892
+    }
+  },
+  "deployment_threshold_strategy": "min_expected_cost",
+  "provenance": {
+    "config_sha256": "2d0f7cffd5c5182dd1890d1e62c45019fdb465e9f6040a3f450582fcc5889a5c",
+    "created_utc": "2026-11-30T15:48:20.924102+00:00",
+    "git_commit": "c1ed338eb11b8ec0cb1008ed7c19882be3288bcd",
+    "packages": {
+      "PyYAML": "6.0.3",
+      "fastapi": "0.123.4",
+      "imbalanced-learn": "0.14.2",
+      "matplotlib": "3.10.7",
+      "numpy": "2.5.3",
+      "pandas": "3.0.5",
+      "pydantic": "2.12.5",
+      "pytest": "9.0.1",
+      "qiskit": "2.6.2",
+      "qiskit-aer": "0.18.4",
+      "qiskit-machine-learning": "0.9.1",
+      "scikit-learn": "1.9.1",
+      "seaborn": "0.13.2",
+      "streamlit": "1.67.0",
+      "torch": "2.9.1",
+      "uvicorn": "0.38.0",
+      "xgboost": "3.1.2"
+    },
+    "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "quantum_cascade": {
+    "band_count": 980,
+    "band_frauds": 5,
+    "high": 0.11910699299939413,
+    "low": 1.7718225045701362e-05,
+    "thresholds": {
+      "max_f1": 0.7453567272476603,
+      "max_recall_at_fpr_limit": 0.7453567272476603,
+      "min_expected_cost": 0.7453567272476603,
+      "validation_min_cost": 47.2415342616867
+    }
+  },
+  "quantum_thresholds": {
+    "max_f1": 0.13634616340024183,
+    "max_recall_at_fpr_limit": 0.7154922847126972,
+    "min_expected_cost": 0.1738050947559721,
+    "validation_min_cost": 62.241534261686716
+  },
+  "rbf_cascade": {
+    "band_count": 980,
+    "band_frauds": 5,
+    "high": 0.11910699299939413,
+    "low": 1.7718225045701362e-05,
+    "thresholds": {
+      "max_f1": 0.7453567272476603,
+      "max_recall_at_fpr_limit": 0.7453567272476603,
+      "min_expected_cost": 0.7453567272476603,
+      "validation_min_cost": 47.2415342616867
+    }
+  },
+  "rbf_thresholds": {
+    "max_f1": 0.19735979715102023,
+    "max_recall_at_fpr_limit": 0.3475669162327904,
+    "min_expected_cost": 0.2599539814097543,
+    "validation_min_cost": 52.241534261686716
+  },
+  "review_fee": 5.0,
+  "stage1": {
+    "model": "models/full_strength_rbf_svm.joblib",
+    "name": "rbf_svm",
+    "score_file": "reports/validation_full_strength_rbf_svm.npy",
+    "validation_average_precision": 0.6285855494582806
+  },
+  "stage1_thresholds": {
+    "max_f1": 0.7453567272476603,
+    "max_recall_at_fpr_limit": 0.7453567272476603,
+    "min_expected_cost": 0.7453567272476603,
+    "validation_min_cost": 47.24153426168671
+  }
+}
