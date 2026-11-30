@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -81,13 +82,14 @@ def prepare() -> dict:
                         amount=frame.Amount.to_numpy(dtype=np.float64))
     np.savez_compressed(out / "development_labels.npz", train=y[splits["train"]], validation=y[splits["validation"]])
     np.save(out / "sealed_test_labels.npy", y[splits["test"]])
+    source_hash = hashlib.sha256(frame.to_csv(index=False).encode("utf-8")).hexdigest() if synthetic else sha256(raw)
     meta = {"data_type": cfg["project"]["synthetic_label"] if synthetic else "ULB creditcard.csv",
-            "raw_sha256": None if synthetic else sha256(raw), "rows_after_dedup": len(y),
+            "source_sha256": source_hash, "raw_sha256": None if synthetic else source_hash, "rows_after_dedup": len(y),
             "frauds_total_before_split": int(y.sum()), "exact_duplicates_removed": duplicates,
             "duplicate_frauds_removed": duplicate_frauds, "feature_columns": list(features(frame, cfg["data"]["time_period_seconds"]).columns),
             "do_nothing_accuracy": float(1 - y.mean()), "split_seed": cfg["data"]["split_seed"]}
     write_json(out / "data_metadata.json", meta)
-    card = f"# Data card\n\nData type: **{meta['data_type']}**.\n\nRows after exact deduplication: {len(y)}. Fraud rows: {int(y.sum())}. Exact duplicates removed: {duplicates}, including {duplicate_frauds} frauds.\n\nRaw SHA-256: `{meta['raw_sha256']}`. Missing/nonfinite values: none after validation.\n\nThe split is stratified 60/20/20 with seed {cfg['data']['split_seed']}; indices are saved and reused. A separate time ordered 60/20/20 split is saved for robustness. No validation or test resampling occurs.\n\n`Time` is elapsed seconds from the first transaction, **not actual clock time**. Its sine/cosine transform uses a 24-hour period. `Amount` is transformed with log1p.\n\nThe always-legitimate accuracy computed from this dataset is {meta['do_nothing_accuracy']:.6f}.\n"
+    card = f"# Data card\n\nData type: **{meta['data_type']}**.\n\nRows after exact deduplication: {len(y)}. Fraud rows: {int(y.sum())}. Exact duplicates removed: {duplicates}, including {duplicate_frauds} frauds.\n\nSource SHA-256: `{meta['source_sha256']}` (generated CSV content for synthetic data, raw file for ULB). Missing/nonfinite values: none after validation.\n\nThe split is stratified 60/20/20 with seed {cfg['data']['split_seed']}; indices are saved and reused. A separate time ordered 60/20/20 split is saved for robustness. No validation or test resampling occurs.\n\n`Time` is elapsed seconds from the first transaction, **not actual clock time**. Its sine/cosine transform uses a 24-hour period. `Amount` is transformed with log1p.\n\nThe always-legitimate accuracy computed from this dataset is {meta['do_nothing_accuracy']:.6f}.\n"
     (ROOT / "docs" / "data_card.md").write_text(card, encoding="utf-8")
     return meta
 
